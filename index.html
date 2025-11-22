@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Detección EPP y Químicos</title>
+
+<!-- Google Fonts: Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Variables para colores modo claro */
+   :root {
+    background-color: fixed;: #e6f0fa; /* Fondo azul muy claro / casi blanco azulado */
+    --text-color: #1f1d69; /* Azul oscuro para texto principal */
+    --title-color: #0a4da3; /* Azul medio para títulos */
+    --title-shadow: 1px 1px 2px #a3c1f7; /* Sombra de título azul clara */
+    --card-bg: #ffffff; /* Fondo de tarjetas blanco */
+    --card-shadow: rgba(0, 0, 0, 0.1); /* Sombra de tarjeta suave */
+    --video-bg: #0a2e6e; /* Fondo de video (puede ser oscuro o azul intenso) */
+    --video-shadow: rgba(26, 61, 143, 0.4); /* Sombra de video azul */
+
+    /* ALERTA DE EQUIPAMIENTO: Mantiene tonos de rojo para indicar peligro */
+    --alert-equip-bg: #ffe6e6; /* Fondo de alerta de EPP muy claro (casi blanco rosado) */
+    --alert-equip-border: #e90b3bb7; /* Borde rojo */
+    --alert-equip-color: #70070c; /* Texto rojo oscuro */
+
+    /* ALERTAS DE QUÍMICOS: Tonos azules para bajo, amarillo para medio, rojo para alto */
+    --alert-quim-bajo-bg: #e0f2f7; /* Azul muy claro para riesgo bajo */
+    --alert-quim-bajo-border: #80cedc; /* Borde azul suave */
+    --alert-quim-bajo-color: #2b6777; /* Texto azul oscuro */
+
+    --alert-quim-medio-bg: #fff3cd; /* Amarillo claro (mantener para medio) */
+    --alert-quim-medio-border: #ffb822; /* Naranja (mantener para medio) */
+    --alert-quim-medio-color: #7a6500; /* Marrón (mantener para medio) */
+
+    --alert-quim-alto-bg: #ffd6d6; /* Rojo claro (mantener para alto) */
+    --alert-quim-alto-border: #e03e3e; /* Rojo (mantener para alto) */
+    --alert-quim-alto-color: #9b0000; /* Rojo oscuro (mantener para alto) */
+  }
+
+
+.btn {
+  background-color: #333;    /* Fondo oscuro */
+  color: white;              /* Texto blanco */
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.btn:hover {
+  background-color: #555;    /* Cambia color al pasar el mouse */
+}
+
+
+
+  
+  /* Variables para modo oscuro */
+  .dark {
+    background-color: #121826;
+    --text-color: #cfd8f7;
+    --title-color: #8ab4f8;
+    --title-shadow: 1px 1px 4px #224488;
+    --card-bg: #1f2937;
+    --card-shadow: rgba(138, 180, 248, 0.4);
+    --video-bg: #18233c;
+    --video-shadow: rgba(138, 180, 248, 0.8);
+
+    --alert-equip-bg: #283c72;
+    --alert-equip-border: #7ea1ff;
+    --alert-equip-color: #a9c1ff;
+
+    --alert-quim-bajo-bg: #2c364e;
+    --alert-quim-bajo-border: #66779e;
+    --alert-quim-bajo-color: #9aa6c0;
+
+    --alert-quim-medio-bg: #4a4422;
+    --alert-quim-medio-border: #d6b243;
+    --alert-quim-medio-color: #ffe27d;
+
+    --alert-quim-alto-bg: #5c2d2d;
+    --alert-quim-alto-border: #f36666;
+    --alert-quim-alto-color: #ff9999;
+  }
+
+  :root {
+  --card-bg: #ffffff;
+  --text-color: #222222;
+  --title-color: #007acc;
+  --card-shadow: rgba(0, 0, 0, 0.1);
+  --background-color: #f5f5f5;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 20px;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Modo oscuro */
+body.dark {
+  --card-bg: #333333;
+  --text-color: #eeeeee;
+  --title-color: #1e90ff;
+  --card-shadow: rgba(0, 0, 0, 0.7);
+  --background-color: #121212;
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+/* Botón toggle modo */
+#toggleModo {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 2px solid var(--title-color);
+  border-radius: 25px;
+  padding: 8px 18px;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  box-shadow: 0 3px 8px var(--card-shadow);
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  user-select: none;
+  z-index: 1000;
+}
+
+#toggleModo:hover {
+  background: var(--title-color);
+  color: var(--card-bg);
+}
+
+
+
+
+
+
+  /* Fuentes */
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0; padding: 0;
+    background: var(--background-color);
+    color: var(--text-color); /* ¡Asegúrate de que esta línea esté presente y use var(--text-color)! */
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    color: var(--title-color); /* ¡Asegúrate de que esta línea esté presente y use var(--title-color)! */
+    text-shadow: var(--title-shadow);
+    font-family: 'Poppins', sans-serif;
+    transition: color 0.4s ease, text-shadow 0.4s ease;
+  }
+
+/* Dentro de tu bloque <style> */
+
+/* Estilo para las casillas de químicos visibles */
+.quimico-visible-item {
+  display: inline-flex; /* Permite que estén en línea y alineados */
+  align-items: center; /* Alinea verticalmente el texto y el círculo */
+  background: var(--alert-quim-bajo-bg); /* Fondo azul muy claro (o verde si prefieres un verde más puro) */
+  border: 1.5px solid var(--alert-quim-bajo-border); /* Borde azul suave */
+  color: var(--alert-quim-bajo-color); /* Texto azul oscuro */
+  padding: 8px 12px;
+  margin: 5px;
+  border-radius: 8px; /* Bordes ligeramente redondeados */
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08); /* Sombra suave */
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Pequeño círculo verde para indicar "visible" */
+.quimico-visible-item::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: #4CAF50; /* Verde puro */
+  border-radius: 50%;
+  margin-right: 8px;
+  box-shadow: 0 0 5px rgba(76,175,80,0.5); /* Resplandor suave */
+}
+
+/* Opcional: Estilo para cuando el ratón pasa por encima */
+.quimico-visible-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+}
+
+/* ... el resto de tus estilos ... */
+
+
+
+
+
+  h1 {
+    font-size: 2.8rem;
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  /* Contenedor principal en flexbox */
+  .container {
+    display: flex;
+    height: 100vh;
+    padding: 15px;
+    gap: 15px;
+  }
+
+  /* Columnas */
+  .col {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 6px 12px var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    color: var(--text-color);
+    transition: background-color 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
+  }
+
+  #camaraCol {
+    flex: 1;
+    max-width: 50%;
+  }
+
+
+  #quimicosCol {
+    flex: 1;
+    max-width: 50%;
+    justify-content: flex-start;
+  }
+
+  video {
+    width: 100%;
+    border-radius: 10px;
+    background: var(--video-bg);
+    box-shadow: 0 4px 8px var(--video-shadow);
+    transition: background-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  /* Alertas */
+  .alerta {
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 8px var(--card-shadow);
+    transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .alerta button {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-color);
+    font-weight: normal;
+  }
+
+  /* Equipamientos: fondo azul claro */
+  .alerta.equipamiento {
+    background: var(--alert-equip-bg);
+    border: 1.5px solid var(--alert-equip-border);
+    color: var(--alert-equip-color);
+  }
+
+  /* Químicos según severidad */
+  .alerta.quimico-bajo {
+    background: var(--alert-quim-bajo-bg);
+    border: 1.5px solid var(--alert-quim-bajo-border);
+    color: var(--alert-quim-bajo-color);
+  }
+  .alerta.quimico-medio {
+    background: var(--alert-quim-medio-bg);
+    border: 1.5px solid var(--alert-quim-medio-border);
+    color: var(--alert-quim-medio-color);
+  }
+  .alerta.quimico-alto {
+    background: var(--alert-quim-alto-bg);
+    border: 1.5px solid var(--alert-quim-alto-border);
+    color: var(--alert-quim-alto-color);
+  }
+
+  /* Botón toggle modo */
+  #toggleModo {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    border: 2px solid var(--title-color);
+    border-radius: 25px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-weight: 700;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 3px 8px var(--card-shadow);
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+    user-select: none;
+  }
+
+  #toggleModo:hover {
+    background: var(--title-color);
+    color: var(--card-bg);
+  }
+
+</style>
+</head>
+<body>
+
+
+<button id="toggleModo" aria-label="Cambiar modo">Modo Oscuro</button>
+<h1>Detección de EPP y Químicos</h1>
+<nav style="text-align:center; margin-bottom: 20px;">
+  <button class="btn" onclick="mostrarSeccion('principal')">Vista Principal</button>
+  <button class="btn" onclick="mostrarSeccion('analisis')">Análisis Avanzado</button>
+</nav>
+
+<div id="principal">
+  <div class="container">
+    <div class="col" id="camaraCol">
+      <h2>Trabajador</h2>
+
+      <h2>Cámara</h2>
+      <img id="video" src="http://127.0.0.1:5000/video_feed" alt="Stream YOLO" style="width: 100%; border-radius: 10px;" />
+    </div>
+
+    <div class="col" id="quimicosCol">
+      <h2>Proporcion quimica</h2>
+  <p>Última actualización de datos: 2025-06-08 15:22:05</p>
+  <div style='display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;'>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #e6ffe6;
+        color: #006400;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">CO(GT)</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">3.5</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: green;">Normal</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #ffe6e6;
+        color: #8B0000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">NMHC(GT)</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">275.0</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #ffe6e6;
+        color: #8B0000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">C6H6(GT)</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">15.2</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #ffe6e6;
+        color: #8B0000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">NOx(GT)</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">185.0</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #ffe6e6;
+        color: #8B0000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">NO2(GT)</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">110.0</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #ffe6e6;
+        color: #8B0000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">PT08.S5(O3)</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">1789.0</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #e6ffe6;
+        color: #006400;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">T</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">17.8</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: green;">Normal</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #fffacd;
+        color: #8B8000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">RH</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">66.8</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: yellow;">Preocupante</strong></p>
+    </div>
+
+    <div style="
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        width: calc(30% - 10px);
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+        background-color: #e6ffe6;
+        color: #006400;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    ">
+      <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">AH</h3>
+      <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">1.346</p>
+      <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: green;">Normal</strong></p>
+    </div>
+  </div>
+</div>
+    </div>
+    </div>
+  </div>
+ </div>
+</div>
+<div id="analisis" style="display: none;">
+  <div class="col" style="margin: 20px;">
+    <h2>Análisis Avanzado de Predicción</h2>
+<div id="alerta-futura" style="
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 15px;
+">
+  <div style="
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 15px;
+      width: calc(30% - 10px);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      background-color: #e6ffe6;
+      color: #006400;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+  ">
+    <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">CO(GT)</h3>
+    <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">3.5</p>
+    <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: green;">Normal</strong></p>
+    <img src='./grafico_CO(GT).png' alt='CO(GT) chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+    <a href="./grafico_CO(GT).png" target="_blank" style="
+        display: block;
+        margin-top: 10px;
+        text-decoration: none;
+        color: #007bff;
+        font-size: 0.85em;
+    ">Ver Gráfico</a>
+  </div>
+
+  <div style="
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 15px;
+      width: calc(30% - 10px);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      background-color: #ffe6e6;
+      color: #8B0000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+  ">
+    <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">NMHC(GT)</h3>
+    <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">275.0</p>
+    <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    <img src='./grafico_NMHC(GT).png' alt='NMHC(GT) chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+    <a href="./grafico_NMHC(GT).png" target="_blank" style="
+        display: block;
+        margin-top: 10px;
+        text-decoration: none;
+        color: #007bff;
+        font-size: 0.85em;
+    ">Ver Gráfico</a>
+  </div>
+
+  <div style="
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 15px;
+      width: calc(30% - 10px);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      background-color: #ffe6e6;
+      color: #8B0000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+  ">
+    <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">C6H6(GT)</h3>
+    <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">15.2</p>
+    <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    <img src='./grafico_C6H6(GT).png' alt='C6H6(GT) chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+    <a href="./grafico_C6H6(GT).png" target="_blank" style="
+        display: block;
+        margin-top: 10px;
+        text-decoration: none;
+        color: #007bff;
+        font-size: 0.85em;
+    ">Ver Gráfico</a>
+  </div>
+
+  <div style="
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 15px;
+      width: calc(30% - 10px);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      background-color: #ffe6e6;
+      color: #8B0000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+  ">
+    <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">NOx(GT)</h3>
+    <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">185.0</p>
+    <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+    <img src='./grafico_NOx(GT).png' alt='NOx(GT) chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+    <a href="./grafico_NOx(GT).png" target="_blank" style="
+        display: block;
+        margin-top: 10px;
+        text-decoration: none;
+        color: #007bff;
+        font-size: 0.85em;
+    ">Ver Gráfico</a>  
+   </div>
+    <div style="
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 15px;
+    width: calc(30% - 10px);
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    background-color: #ffe6e6;
+    color: #8B0000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+">
+  <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">NO2(GT)</h3>
+  <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">110.0</p>
+  <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+  <img src='./grafico_NO2(GT).png' alt='NO2(GT) chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+  <a href="./grafico_NO2(GT).png" target="_blank" style="
+      display: block;
+      margin-top: 10px;
+      text-decoration: none;
+      color: #007bff;
+      font-size: 0.85em;
+  ">Ver Gráfico</a>
+</div>
+
+<div style="
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 15px;
+    width: calc(30% - 10px);
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    background-color: #ffe6e6;
+    color: #8B0000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+">
+  <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">PT08.S5(O3)</h3>
+  <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">1789.0</p>
+  <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: red;">Peligroso</strong></p>
+  <img src='./grafico_PT08.S5(O3).png' alt='PT08.S5(O3) chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+  <a href="./grafico_PT08.S5(O3).png" target="_blank" style="
+      display: block;
+      margin-top: 10px;
+      text-decoration: none;
+      color: #007bff;
+      font-size: 0.85em;
+  ">Ver Gráfico</a>
+</div>
+
+<div style="
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 15px;
+    width: calc(30% - 10px);
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    background-color: #e6ffe6;
+    color: #006400;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+">
+  <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">T</h3>
+  <p style="font-size: 1.4em; font-weight: bold; margin: 5px 0;">17.8</p>
+  <p style="font-size: 0.9em; margin: 5px 0;">Nivel: <strong style="color: green;">Normal</strong></p>
+  <img src='./grafico_T.png' alt='T chart' style='max-width: 100%; height: auto; margin-top: 10px; border-radius: 4px;'>
+  <a href="./grafico_T.png" target="_blank" style="
+      display: block;
+      margin-top: 10px;
+      text-decoration: none;
+      color: #007bff;
+      font-size: 0.85em;
+  ">Ver Gráfico</a>
+</div>
+    
+  </div>
+</div>
+
+
+  <script>
+    const body = document.body;
+    const togg = document.getElementById('toggleModo');
+
+togg.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+});
+
+
+
+    
+  
+
+    toggleBtn.addEventListener("click", () => {
+      body.classList.toggle("dark");
+      const modoActivo = body.classList.contains("dark");
+      toggleBtn.textContent = modoActivo ? "Modo Claro" : "Modo Oscuro";
+      localStorage.setItem("dark", modoActivo);
+    });
+
+    // Cámara
+    const video = document.getElementById("video");
+
+   
+
+    // Alertas
+    const alertasEquipDiv = document.getElementById("alertas-equipamiento");
+    const alertasQuimicosDiv = document.getElementById("alertas-quimicos");
+
+    // Función para agregar alerta
+    function agregarAlerta(div, mensaje, tipo = "equipamiento", severidad = "alto") {
+      // Borrar mensaje inicial si existe
+      const pInicial = div.querySelector("p");
+      if(pInicial) pInicial.remove();
+
+      const alerta = document.createElement("div");
+      alerta.className = "alerta";
+
+      if(tipo === "quimico") {
+        alerta.classList.add(`quimico-${severidad}`);
+        alerta.textContent = mensaje; // solo el nombre
+      } else {
+        alerta.classList.add("equipamiento");
+        alerta.textContent = mensaje;
+      }
+      div.appendChild(alerta);
+    }
+
+    // Simulación de alerta random para equipamientos y químicos
+    const equipamientos = [
+      "Falta casco de seguridad",
+      "Falta chaleco reflectante",
+      "Guantes no detectados",
+      "Botas de seguridad ausentes"
+    ];
+    const quimicos = [
+      { nombre: "Ácido Clorhídrico", nivel: "alto" },
+      { nombre: "Etanol", nivel: "medio" },
+      { nombre: "Agua destilada", nivel: "bajo" },
+      { nombre: "Cloro", nivel: "medio" },
+      { nombre: "Amoníaco", nivel: "alto" }
+    ];
+
+    // Función para capturar foto (sin mostrar)
+    function capturarFoto() {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      // El resultado es canvas.toDataURL() si se quiere usar luego
+    }
+
+    // Función que cada 30 segundos toma foto y agrega alertas simuladas
+    
+
+    // Primera llamada y luego cada 30 segundos (30000 ms)
+    cicloCaptura();
+    setInterval(cicloCaptura, 30000);
+  // Cambiar entre secciones
+  function mostrarSeccion(id) {
+    document.getElementById("principal").style.display = (id === "principal") ? "block" : "none";
+    document.getElementById("analisis").style.display = (id === "analisis") ? "block" : "none";
+  }
+
+  // Mostrar alerta futura desde alerta.json
+  fetch("alerta.json")
+    .then(res => res.json())
+    .then(data => {
+      const contenedor = document.getElementById("alerta-futura");
+      contenedor.innerHTML = "";
+
+      const alerta = document.createElement("div");
+      alerta.className = "alerta " + (data.alerta ? "quimico-alto" : "quimico-bajo");
+      alerta.textContent = data.mensaje;
+      contenedor.appendChild(alerta);
+    })
+    .catch(err => {
+      document.getElementById("alerta-futura").innerHTML = "<p>No se pudo cargar el análisis futuro.</p>";
+      console.error(err);
+    });
+
+
+
+  </script>
+</body>
+</html>

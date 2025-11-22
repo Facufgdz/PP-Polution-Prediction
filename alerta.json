@@ -1,0 +1,7 @@
+{
+    "alerta": false,
+    "mensaje": "\u2705 No hay niveles peligrosos de CO pronosticados.",
+    "niveles_detectados": [
+        "normal"
+    ]
+}
